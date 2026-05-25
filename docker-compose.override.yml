@@ -1,0 +1,44 @@
+services:
+  postgres:
+    ports:
+      - "5433:5432"
+
+  admin:
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: ""
+        # Build-time arg: rewrites() evaluates at build time and bakes
+        # this URL into routes-manifest.json. Must be the docker-internal
+        # api hostname so server-side proxy hops work.
+        GONEXT_API_URL: http://api:8080
+    environment:
+      NEXT_PUBLIC_API_URL: ""
+      GONEXT_API_URL: http://api:8080
+    entrypoint: ["node"]
+    command: ["/app/apps/admin/.next/standalone/apps/admin/server.js"]
+
+  web:
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8080
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+      GONEXT_API_URL: http://api:8080
+
+  api:
+    environment:
+      GONEXT_AUTH_PEPPER: 3debfc14158344258b6793cc69193c7d373310b8506a038d7214fe65c3c55972-32-bytes-dev-only-AAAAAAAAAA==
+      GONEXT_AUTH_SESSION_SECRET: 3e27595e14c2f5c3a0fb1d979930a186a30320c35308994a698a619f3a1c03b2-32-bytes-dev-only-BBBBBBBBBB==
+      GONEXT_AUTH_CSRF_SECRET: a4cdd679ada8c39206119d79d1c86b51a85c2e0d4b0ce03690e5aec10caab7f7-32-bytes-dev-only-CCCCCCCCCC==
+
+  worker:
+    environment:
+      GONEXT_AUTH_PEPPER: 3debfc14158344258b6793cc69193c7d373310b8506a038d7214fe65c3c55972-32-bytes-dev-only-AAAAAAAAAA==
+      GONEXT_AUTH_SESSION_SECRET: 3e27595e14c2f5c3a0fb1d979930a186a30320c35308994a698a619f3a1c03b2-32-bytes-dev-only-BBBBBBBBBB==
+      GONEXT_AUTH_CSRF_SECRET: a4cdd679ada8c39206119d79d1c86b51a85c2e0d4b0ce03690e5aec10caab7f7-32-bytes-dev-only-CCCCCCCCCC==
+
+  migrate:
+    environment:
+      GONEXT_AUTH_PEPPER: 3debfc14158344258b6793cc69193c7d373310b8506a038d7214fe65c3c55972-32-bytes-dev-only-AAAAAAAAAA==
+      GONEXT_AUTH_SESSION_SECRET: 3e27595e14c2f5c3a0fb1d979930a186a30320c35308994a698a619f3a1c03b2-32-bytes-dev-only-BBBBBBBBBB==
+      GONEXT_AUTH_CSRF_SECRET: a4cdd679ada8c39206119d79d1c86b51a85c2e0d4b0ce03690e5aec10caab7f7-32-bytes-dev-only-CCCCCCCCCC==
