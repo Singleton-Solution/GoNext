@@ -111,6 +111,55 @@
       "description": "Detached ed25519 signature over the canonical bundle bytes, lowercase hex. Optional in v1 because the registry handles signing centrally; unsigned bundles are rejected by the operator-side install gate.",
       "type": "string",
       "pattern": "^[0-9a-f]{128}$"
+    },
+    "publisher": {
+      "description": "Publisher metadata. The `identity` field is the stable identity the host's cosign verification matches against (e.g. \"github.com/Singleton-Solution\"). For keyed (air-gapped) signing it can be \"sha256:<fingerprint>\". See packages/go/plugins/sign.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity"],
+      "properties": {
+        "identity": {
+          "description": "Publisher identity string. Formats: github.com/<org>[/<repo>], gitlab.com/<group>[/<repo>], mailto:<email>, sha256:<64-hex-chars>.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?:github\\.com|gitlab\\.com)/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)?$|^mailto:[^\\s@]+@[^\\s@]+$|^sha256:[0-9a-fA-F]{64}$"
+        },
+        "display_name": {
+          "description": "Human-readable publisher name. Optional. Not used by verification — surface-only.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "public_key": {
+          "description": "PEM-encoded cosign public key. Optional override for the air-gapped trust root when the operator hasn't configured COSIGN_PUBLIC_KEY globally. Honoured only when identity uses the sha256: scheme.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "storage": {
+      "description": "Optional declarative budgets for the plugin's persistent-storage surface. Only the kv namespace is described today; future fields (db, blob) will land here.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kv": {
+          "description": "Per-plugin Redis-backed KV namespace budget. The host soft-evicts the oldest keys when a write would exceed either ceiling; plugins MUST treat eviction as expected behavior.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_bytes": {
+              "description": "Cumulative value bytes the plugin may store. Omit for unlimited (operator-overridable; the install gate does not grant unlimited by default).",
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_keys": {
+              "description": "Maximum number of keys the plugin may hold. Omit for unlimited.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
     }
   }
 }
