@@ -21,9 +21,16 @@
 
 const DEFAULT_BASE_URL = 'http://localhost:8080';
 
+// `NEXT_PUBLIC_API_URL=""` is a deliberate signal that the admin should
+// use relative URLs (and rely on Next.js `rewrites()` to proxy to the
+// API server). `||` would treat empty as falsy and fall through to the
+// localhost default — which is the wrong shape in compose where the
+// browser cannot reach a Docker-internal hostname. Detect the empty
+// case explicitly.
+const envUrl =
+  typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_API_URL : undefined;
 export const apiBaseUrl: string =
-  (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) ||
-  DEFAULT_BASE_URL;
+  envUrl === undefined ? DEFAULT_BASE_URL : envUrl;
 
 export type ApiMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 

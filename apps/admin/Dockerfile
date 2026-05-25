@@ -73,8 +73,10 @@ COPY packages/ts/ packages/ts/
 
 # Build-time configuration plumbing for Next.js public env vars.
 ARG NEXT_PUBLIC_API_URL=""
+ARG GONEXT_API_URL=""
 ARG NEXT_PUBLIC_VERSION="dev"
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
+    GONEXT_API_URL=${GONEXT_API_URL} \
     NEXT_PUBLIC_VERSION=${NEXT_PUBLIC_VERSION} \
     NEXT_TELEMETRY_DISABLED=1 \
     NODE_ENV=production

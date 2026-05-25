@@ -21,6 +21,37 @@ const nextConfig: NextConfig = {
   // typedRoutes moved out of `experimental` in Next.js 15; opt in at the
   // top level so `<Link href>` values are checked at build time.
   typedRoutes: true,
+  // Proxy /api/* to the API service so the browser sees same-origin and
+  // sidesteps CORS entirely. Server-side fetches inside admin can still
+  // use GONEXT_API_URL directly. In Docker compose this resolves to the
+  // internal hostname `api:8080`; on a host-only deploy it stays at the
+  // local default. Both env names are honored so a .env without
+  // GONEXT_API_URL still works.
+  async rewrites() {
+    // `??` keeps empty strings (we deliberately set NEXT_PUBLIC_API_URL=""
+    // so the api-client uses relative URLs), so use a small helper that
+    // treats empty as missing.
+    const pick = (v?: string) => (v && v.length > 0 ? v : undefined);
+    const apiBase =
+      pick(process.env.GONEXT_API_URL) ??
+      pick(process.env.NEXT_PUBLIC_API_URL) ??
+      'http://localhost:8080';
+    // `beforeFiles` makes the rewrite fire BEFORE Next.js's own
+    // file-system routing decides "no app route matches → 404". The
+    // default (`afterFiles`) skips rewrites for paths Next handled,
+    // which includes its own 404 fall-through. We need the proxy to
+    // intercept /api/* before Next ever considers it.
+    return {
+      beforeFiles: [
+        {
+          source: '/api/:path*',
+          destination: `${apiBase}/api/:path*`,
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       {
