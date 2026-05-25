@@ -8,6 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/Singleton-Solution/GoNext/packages/go/i18n"
 	"github.com/Singleton-Solution/GoNext/packages/go/plugins/runtime/limits"
 	"github.com/tetratelabs/wazero"
 )
