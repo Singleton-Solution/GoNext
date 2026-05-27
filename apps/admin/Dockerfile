@@ -72,10 +72,18 @@ COPY apps/admin/ apps/admin/
 COPY packages/ts/ packages/ts/
 
 # Build-time configuration plumbing for Next.js public env vars.
+#
+# GONEXT_API_URL is the docker-internal hostname the server-side
+# rewrites() proxy targets. Next.js evaluates rewrites at build time
+# and bakes the destination into routes-manifest.json, so it must be
+# set as a build ARG (not just runtime ENV) for the same-origin proxy
+# to work in containers. In dev compose: http://api:8080.
 ARG NEXT_PUBLIC_API_URL=""
 ARG NEXT_PUBLIC_VERSION="dev"
+ARG GONEXT_API_URL=""
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
     NEXT_PUBLIC_VERSION=${NEXT_PUBLIC_VERSION} \
+    GONEXT_API_URL=${GONEXT_API_URL} \
     NEXT_TELEMETRY_DISABLED=1 \
     NODE_ENV=production
 
@@ -112,6 +120,18 @@ COPY --from=builder --chown=node:node /repo/pnpm-lock.yaml* ./
 COPY --from=builder --chown=node:node /repo/node_modules ./node_modules
 COPY --from=builder --chown=node:node /repo/apps/admin ./apps/admin
 COPY --from=builder --chown=node:node /repo/packages/ts ./packages/ts
+
+# Next.js standalone output: the .next/standalone/ tree contains a
+# self-contained server.js but does NOT include /.next/static or
+# /public. Per the official Next.js docs we copy them into the
+# standalone tree at the path the server resolves them from
+# (apps/admin/.next/standalone/apps/admin/.next/static).
+# Without this, every CSS/JS/font asset 404s and the page renders
+# as unstyled HTML.
+COPY --from=builder --chown=node:node /repo/apps/admin/.next/static \
+    ./apps/admin/.next/standalone/apps/admin/.next/static
+COPY --from=builder --chown=node:node /repo/apps/admin/public \
+    ./apps/admin/.next/standalone/apps/admin/public
 
 USER node
 

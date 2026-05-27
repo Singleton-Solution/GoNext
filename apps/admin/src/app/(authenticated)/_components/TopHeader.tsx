@@ -28,14 +28,19 @@ export function TopHeader(): ReactElement {
         <span className="app-shell__brand-tag">Admin</span>
       </Link>
       <div className="app-shell__header-actions">
-        <Link
-          href="/"
+        {/* View site opens the public web frontend in a new tab.
+            In dev the public site lives at NEXT_PUBLIC_SITE_URL
+            (defaults to http://localhost:3000). */}
+        <a
+          href={process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}
+          target="_blank"
+          rel="noopener noreferrer"
           className="app-shell__view-site"
           aria-label="View site"
         >
           <ExternalLink aria-hidden="true" width={13} height={13} />
           View site
-        </Link>
+        </a>
         <button
           type="button"
           className="app-shell__icon-btn"

@@ -39,6 +39,14 @@ export interface MediaAsset {
   collection_id?: string;
   /** Lowercase, deduplicated tag list. Never null; defaults to []. Issue #71. */
   tags: string[];
+  /** HLS playlist URL for transcoded video uploads. Issue #52. */
+  hls_url?: string;
+  /** Source URL when the media row was registered in proxy mode (#187). */
+  source_url?: string;
+  /** True when the asset was pulled from another site via proxy mode. */
+  is_proxied?: boolean;
+  /** Extracted text from PDFs (full-text index). Issue #60. */
+  extracted_text?: string;
 }
 
 /**

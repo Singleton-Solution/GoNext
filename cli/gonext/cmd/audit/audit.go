@@ -27,6 +27,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return ExitOK
 	case "tail":
 		return runTail(args[1:], stdout, stderr)
+	case "verify":
+		return runVerify(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "gonext audit: unknown subcommand %q\n\n%s\n", args[0], usage)
 		return ExitUsage
@@ -43,8 +45,9 @@ Usage:
 
 Subcommands:
   tail [flags]    Print the most recent audit events. Tail by default.
+  verify [flags]  Walk the HMAC chain and report tamper (issue #208).
 
-Run 'gonext audit tail --help' for the tail-specific flags.
+Run 'gonext audit <subcommand> --help' for subcommand-specific flags.
 
 Environment:
   DATABASE_URL    Required. Postgres DSN for the GoNext install.`

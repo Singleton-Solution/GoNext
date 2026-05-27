@@ -13,7 +13,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"os"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -21,20 +20,12 @@ import (
 	"github.com/Singleton-Solution/GoNext/packages/go/config"
 )
 
-// Exit codes shared with the rest of the CLI.
-const (
-	ExitOK    = 0
-	ExitFail  = 1
-	ExitUsage = 2
-)
-
-const usage = `gonext audit — inspect the audit log
+// verifyUsage is the help blurb specific to the verify subcommand;
+// the top-level `gonext audit` usage lives in audit.go.
+const verifyUsage = `gonext audit verify — walk the HMAC chain
 
 Usage:
   gonext audit verify [--from=ID] [--to=ID]
-
-Subcommands:
-  verify   Walk the HMAC chain and report any tampered rows.
 
 Environment:
   DATABASE_URL              Required. Postgres DSN.
@@ -47,24 +38,19 @@ Exit codes:
   2  Misuse: missing subcommand, malformed flags, etc.
 `
 
-// RunOS is the os.Args / os.Stdout / os.Stderr entry point dispatched
-// from cli/gonext/main.go. Returns the process exit code.
-func RunOS(args []string) int {
-	return Run(args, os.Stdout, os.Stderr)
-}
-
-// Run is the testable entry point: callers pass their own writers and
-// args so the package can be exercised without poking at os.Args.
-func Run(args []string, stdout, stderr io.Writer) int {
+// runVerifyDispatch is unused now (audit.go's Run does the routing)
+// but kept here as a no-op stub to avoid breaking package layout if
+// anything references it. The compiler will dead-code-eliminate.
+func runVerifyDispatch(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprint(stderr, usage)
+		fmt.Fprint(stderr, verifyUsage)
 		return ExitUsage
 	}
 	switch args[0] {
 	case "verify":
 		return runVerify(args[1:], stdout, stderr)
 	case "help", "--help", "-h":
-		fmt.Fprint(stdout, usage)
+		fmt.Fprint(stdout, verifyUsage)
 		return ExitOK
 	default:
 		fmt.Fprintf(stderr, "gonext audit: unknown subcommand %q\n\n%s\n", args[0], usage)

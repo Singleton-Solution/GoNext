@@ -154,6 +154,10 @@ export function MenusClient({ initialMenus }: Props): ReactElement {
         return;
       }
       const [moved] = ordered.splice(fromIdx, 1);
+      if (!moved) {
+        setDragId('');
+        return;
+      }
       ordered.splice(toIdx, 0, moved);
       // Re-stamp paths as flat root-level slots — the drag-drop surface
       // here only supports a single nesting level for now.

@@ -21,9 +21,42 @@
 
 const DEFAULT_BASE_URL = 'http://localhost:8080';
 
-export const apiBaseUrl: string =
-  (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) ||
-  DEFAULT_BASE_URL;
+// The admin runs in two contexts and needs different base URLs:
+//
+//  1. **Server side** (Next.js server components, route handlers,
+//     server actions). Node.js's fetch() rejects relative URLs, so
+//     server-side calls MUST be absolute. In compose this is the
+//     docker-internal hostname http://api:8080, carried via
+//     GONEXT_API_URL (a build-time + runtime env var).
+//
+//  2. **Browser side** (client components, "use client" code).
+//     Relative URLs work — Next.js's rewrites() proxies /api/* to
+//     the API server. Setting NEXT_PUBLIC_API_URL="" is the
+//     deliberate signal to use that path (skips CORS).
+//
+// We pick at module-evaluation time using `typeof window`:
+//   - server: prefer GONEXT_API_URL; fall back to NEXT_PUBLIC_API_URL
+//     when set non-empty; final fallback localhost:8080 for local dev
+//   - client: prefer NEXT_PUBLIC_API_URL when set non-empty; empty
+//     string means "use relative URLs" (which the rewrite handles)
+const isServer = typeof window === 'undefined';
+const pick = (v?: string) => (v && v.length > 0 ? v : undefined);
+
+function resolveBase(): string {
+  if (typeof process === 'undefined') return DEFAULT_BASE_URL;
+  if (isServer) {
+    return (
+      pick(process.env.GONEXT_API_URL) ??
+      pick(process.env.NEXT_PUBLIC_API_URL) ??
+      DEFAULT_BASE_URL
+    );
+  }
+  // Client: empty string is intentional → relative URLs.
+  const envUrl = process.env.NEXT_PUBLIC_API_URL;
+  return envUrl === undefined ? DEFAULT_BASE_URL : envUrl;
+}
+
+export const apiBaseUrl: string = resolveBase();
 
 export type ApiMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
